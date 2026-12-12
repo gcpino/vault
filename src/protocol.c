@@ -18,6 +18,10 @@ command_t *cmd_parse(const char *line, size_t len) {
     if (!cmd) return NULL;
 
     char *buf = malloc(len + 1);
+    if (!buf) {
+        free(cmd);
+        return NULL;
+    }
     memcpy(buf, line, len);
     buf[len] = '\0';
 
@@ -43,7 +47,7 @@ command_t *cmd_parse(const char *line, size_t len) {
         cmd->type = CMD_SET;
         strncpy(cmd->key, tokens[1], VAULT_MAX_KEY - 1);
         strncpy(cmd->value, tokens[2], VAULT_MAX_VALUE - 1);
-        cmd->value_len = strlen(tokens[2]);
+        cmd->value_len = strlen(cmd->value);
     } else if (strcasecmp(tokens[0], "DEL") == 0 && nt >= 2) {
         cmd->type = CMD_DEL;
         strncpy(cmd->key, tokens[1], VAULT_MAX_KEY - 1);

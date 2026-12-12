@@ -30,8 +30,17 @@ int main(int argc, char **argv) {
     if (optind < argc) {
         char cmd[4096];
         int n = snprintf(cmd, sizeof(cmd), "%s", argv[optind]);
+        if (n < 0 || (size_t)n >= sizeof(cmd)) {
+            fprintf(stderr, "Command too long\n");
+            return 1;
+        }
         for (int i = optind + 1; i < argc; i++) {
-            n += snprintf(cmd + n, sizeof(cmd) - n, " %s", argv[i]);
+            int w = snprintf(cmd + n, sizeof(cmd) - (size_t)n, " %s", argv[i]);
+            if (w < 0 || (size_t)w >= sizeof(cmd) - (size_t)n) {
+                fprintf(stderr, "Command too long\n");
+                return 1;
+            }
+            n += w;
         }
         char resp[4096];
         int r = client_exec(port, cmd, resp, sizeof(resp));
